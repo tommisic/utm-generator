@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BirdBuddy UTM Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1A7A56;
+    --green-mid: #22A073;
+    --green-light: #D6F0E7;
+    --green-pale: #F0FAF6;
+    --green-dark: #0D4F37;
+    --ink: #1A1F1C;
+    --ink-60: #5A6360;
+    --ink-30: #B0B8B5;
+    --ink-10: #EFF1F0;
+    --surface: #FFFFFF;
+    --surface-alt: #F7F9F8;
+    --border: #E2E8E5;
+    --border-strong: #C8D4CF;
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --shadow-sm: 0 1px 3px rgba(26,47,40,0.07), 0 1px 2px rgba(26,47,40,0.04);
+    --shadow-md: 0 4px 16px rgba(26,47,40,0.09), 0 1px 4px rgba(26,47,40,0.05);
+    --shadow-lg: 0 12px 40px rgba(26,47,40,0.12), 0 4px 12px rgba(26,47,40,0.07);
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  html { font-size: 15px; -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--surface-alt);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .app { display: grid; grid-template-columns: 380px 1fr; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    background: var(--green-dark);
+    padding: 2.5rem 2rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+  .sidebar-logo svg { width: 36px; height: 36px; }
+  .sidebar-logo-text { display: flex; flex-direction: column; }
+  .sidebar-logo-text span:first-child {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: #fff;
+    letter-spacing: 0.01em;
+    line-height: 1;
+  }
+  .sidebar-logo-text span:last-child {
+    font-size: 11px;
+    color: rgba(255,255,255,0.45);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  .sidebar-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .guide-item {
+    display: flex;
+    gap: 12px;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .guide-item:last-child { border-bottom: none; }
+
+  .guide-badge {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+    margin-top: 1px;
+  }
+  .badge-required { background: rgba(34,160,115,0.25); color: #5DCAA5; }
+  .badge-optional { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.45); }
+
+  .guide-content {}
+  .guide-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 3px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .guide-desc {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.55;
+  }
+  .guide-example {
+    font-size: 10.5px;
+    color: rgba(255,255,255,0.3);
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  .sidebar-gap { flex: 1; }
+
+  .sidebar-tip {
+    background: rgba(34,160,115,0.12);
+    border: 1px solid rgba(34,160,115,0.2);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-top: 1.5rem;
+  }
+  .sidebar-tip p {
+    font-size: 11.5px;
+    color: rgba(255,255,255,0.55);
+    line-height: 1.6;
+  }
+  .sidebar-tip strong { color: rgba(255,255,255,0.8); font-weight: 500; }
+
+  /* ── Main ── */
+  .main {
+    padding: 2.5rem 2.5rem 3rem;
+    max-width: 760px;
+  }
+
+  .main-header { margin-bottom: 2rem; }
+  .main-header h1 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--ink);
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .main-header p {
+    font-size: 13.5px;
+    color: var(--ink-60);
+    line-height: 1.6;
+  }
+
+  /* ── Form card ── */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 1.5rem;
+  }
+
+  .form-section-title {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-30);
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+  }
+  .field-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 0; }
+
+  .field-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+  .field-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.02em;
+  }
+  .field-label .req-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--green-mid);
+    flex-shrink: 0;
+  }
+  .field-label .opt-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    flex-shrink: 0;
+  }
+  .field-badge {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-family: var(--font-body);
+    letter-spacing: 0;
+  }
+  .badge-req { background: var(--green-light); color: var(--green-dark); }
+  .badge-opt { background: var(--ink-10); color: var(--ink-60); }
+
+  .field-hint {
+    font-size: 11.5px;
+    color: var(--ink-60);
+    margin-bottom: 7px;
+    line-height: 1.5;
+  }
+
+  input[type="text"], select, textarea {
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--surface-alt);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    width: 100%;
+    outline: none;
+    transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    appearance: none;
+  }
+  input[type="text"]::placeholder { color: var(--ink-30); }
+  input[type="text"]:focus, select:focus {
+    border-color: var(--green-mid);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(34,160,115,0.12);
+  }
+  input[type="text"]:hover:not(:focus), select:hover:not(:focus) {
+    border-color: var(--border-strong);
+    background: #fff;
+  }
+
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235A6360' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 32px;
+    cursor: pointer;
+  }
+
+  /* Campaign toggle */
+  .campaign-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .toggle-btn {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink-60);
+    cursor: pointer;
+    transition: all var(--transition);
+    font-family: var(--font-body);
+  }
+  .toggle-btn.active {
+    background: var(--green-dark);
+    border-color: var(--green-dark);
+    color: #fff;
+  }
+  .toggle-btn:hover:not(.active) {
+    border-color: var(--green-mid);
+    color: var(--green);
+  }
+
+  /* ── Output card ── */
+  .output-card {
+    background: var(--green-dark);
+    border-radius: var(--radius-xl);
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .output-card::before {
+    content: '';
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 200px;
+    height: 200px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 50%;
+  }
+  .output-card::after {
+    content: '';
+    position: absolute;
+    bottom: -60px;
+    right: 60px;
+    width: 140px;
+    height: 140px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 50%;
+  }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+  .output-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .url-box {
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.8;
+    word-break: break-all;
+    min-height: 56px;
+    margin-bottom: 1.25rem;
+    position: relative;
+    z-index: 1;
+  }
+  .url-base { color: rgba(255,255,255,0.45); }
+  .url-key { color: rgba(255,255,255,0.55); }
+  .url-val { color: #5DCAA5; font-weight: 500; }
+  .url-sep { color: rgba(255,255,255,0.2); }
+  .url-placeholder { color: rgba(255,255,255,0.2); font-style: italic; }
+
+  /* Param chips */
+  .param-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 1.25rem;
+    position: relative;
+    z-index: 1;
+  }
+  .param-chip {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 5px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 80px;
+    transition: background var(--transition);
+  }
+  .param-chip.filled {
+    background: rgba(34,160,115,0.2);
+    border-color: rgba(93,202,165,0.25);
+  }
+  .chip-key {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    font-family: var(--font-mono);
+  }
+  .chip-val {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.35);
+    font-family: var(--font-mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 110px;
+  }
+  .param-chip.filled .chip-val { color: #9FE1CB; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+  .btn-copy {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    background: var(--green-mid);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+    letter-spacing: 0.01em;
+  }
+  .btn-copy:hover { background: #1A8A62; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(34,160,115,0.35); }
+  .btn-copy:active { transform: translateY(0); }
+  .btn-copy.success { background: #0D6E4A; }
+
+  .btn-reset {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.6);
+    border-radius: var(--radius-md);
+    font-family: var(--font-body);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .btn-reset:hover { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.9); }
+
+  /* ── History ── */
+  .history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem 2rem;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+  .history-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .history-count {
+    background: var(--green-light);
+    color: var(--green-dark);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+  .btn-clear-history {
+    font-size: 11.5px;
+    color: var(--ink-30);
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all var(--transition);
+  }
+  .btn-clear-history:hover { color: var(--ink-60); background: var(--ink-10); }
+
+  .history-empty {
+    font-size: 13px;
+    color: var(--ink-30);
+    text-align: center;
+    padding: 1.5rem 0;
+    font-style: italic;
+  }
+
+  .history-item {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .history-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .history-meta { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .history-url {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-60);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .history-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .history-tag {
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-family: var(--font-body);
+  }
+  .tag-source { background: var(--green-light); color: var(--green-dark); }
+  .tag-medium { background: #EAF0FF; color: #2E4D9E; }
+  .tag-campaign { background: #FFF4E0; color: #7A4E00; }
+
+  .history-time { font-size: 10.5px; color: var(--ink-30); white-space: nowrap; }
+
+  .btn-copy-hist {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    color: var(--green);
+    background: var(--green-pale);
+    border: 1px solid var(--green-light);
+    border-radius: 6px;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    transition: all var(--transition);
+    white-space: nowrap;
+  }
+  .btn-copy-hist:hover { background: var(--green-light); }
+
+  /* ── Icons (inline SVG helpers) ── */
+  .icon { display: inline-flex; align-items: center; justify-content: center; }
+
+  /* scrollbar */
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="9" fill="rgba(255,255,255,0.08)"/>
+        <path d="M18 8C13 8 9 12 9 17C9 20.5 11 23.5 14 25L14 27C14 27.6 14.4 28 15 28L21 28C21.6 28 22 27.6 22 27L22 25C25 23.5 27 20.5 27 17C27 12 23 8 18 8Z" fill="none" stroke="#5DCAA5" stroke-width="1.5"/>
+        <circle cx="18" cy="14" r="2" fill="#5DCAA5"/>
+        <path d="M15 20 Q18 17 21 20" stroke="#5DCAA5" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div class="sidebar-logo-text">
+        <span>BirdBuddy</span>
+        <span>UTM Generator</span>
+      </div>
+    </div>
+
+    <div class="sidebar-section-title">What each field does</div>
+
+    <div class="guide-item">
+      <div class="guide-badge badge-required">req</div>
+      <div class="guide-content">
+        <div class="guide-name">utm_source</div>
+        <div class="guide-desc">The publisher or website sending the traffic. This is your most important tracking field — it tells you exactly who drove the visit.</div>
+        <div class="guide-example">e.g. techcrunch, the_verge, wired, forbes</div>
+      </div>
+    </div>
+
+    <div class="guide-item">
+      <div class="guide-badge badge-required">req</div>
+      <div class="guide-content">
+        <div class="guide-name">utm_medium</div>
+        <div class="guide-desc">The type of coverage or channel. Lets you compare press articles vs gift guides vs newsletters in your analytics.</div>
+        <div class="guide-example">e.g. press, review, gift_guide, newsletter</div>
+      </div>
+    </div>
+
+    <div class="guide-item">
+      <div class="guide-badge badge-optional">opt</div>
+      <div class="guide-content">
+        <div class="guide-name">utm_campaign</div>
+        <div class="guide-desc">The product or campaign being promoted. Groups traffic from different publishers under one launch so you can measure total campaign performance.</div>
+        <div class="guide-example">e.g. bb2_mini_launch, holiday_2025, gifting</div>
+      </div>
+    </div>
+
+    <div class="guide-item">
+      <div class="guide-badge badge-optional">opt</div>
+      <div class="guide-content">
+        <div class="guide-name">utm_content</div>
+        <div class="guide-desc">The specific placement of the link. Useful when a publisher links from multiple spots — helps you see which one converts best.</div>
+        <div class="guide-example">e.g. review_link, top_banner, sidebar, cta_button</div>
+      </div>
+    </div>
+
+    <div class="guide-item">
+      <div class="guide-badge badge-optional">opt</div>
+      <div class="guide-content">
+        <div class="guide-name">utm_term</div>
+        <div class="guide-desc">A keyword or article topic tag. Mostly useful for SEO partnerships or when you want to label what angle the article took.</div>
+        <div class="guide-example">e.g. best_bird_feeder, smart_feeder_review</div>
+      </div>
+    </div>
+
+    <div class="sidebar-gap"></div>
+
+    <div class="sidebar-tip">
+      <p><strong>Naming convention:</strong> Always use <strong>lowercase</strong> and <strong>underscores</strong> instead of spaces. Consistent naming keeps your GA4 reports clean and comparable across publishers.</p>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <div class="main-header">
+      <h1>Link Generator</h1>
+      <p>Build UTM-tracked links for every publisher. Fill in the fields below — required fields are marked with a green dot.</p>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+
+      <!-- Destination -->
+      <div class="form-section-title">Destination URL</div>
+      <div class="fields-grid">
+        <div class="field field-full">
+          <div class="field-header">
+            <div class="field-label"><span class="req-dot"></span> Base URL</div>
+            <span class="field-badge badge-req">Required</span>
+          </div>
+          <div class="field-hint">The page you want to send traffic to. Use a specific product page for better conversion tracking.</div>
+          <input type="text" id="base-url" value="https://mybirdbuddy.com/" placeholder="https://mybirdbuddy.com/products/..." />
+        </div>
+      </div>
+
+      <!-- UTM Fields -->
+      <div class="form-section-title" style="margin-top:1.75rem;">UTM Parameters</div>
+      <div class="fields-grid">
+
+        <div class="field">
+          <div class="field-header">
+            <div class="field-label"><span class="req-dot"></span> utm_source</div>
+            <span class="field-badge badge-req">Required</span>
+          </div>
+          <div class="field-hint">Publisher name — who is linking to you?</div>
+          <input type="text" id="utm-source" placeholder="e.g. techcrunch" />
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <div class="field-label"><span class="req-dot"></span> utm_medium</div>
+            <span class="field-badge badge-req">Required</span>
+          </div>
+          <div class="field-hint">Type of coverage — what kind of content is it?</div>
+          <select id="utm-medium">
+            <option value="">— select type —</option>
+            <option value="press">press — news article</option>
+            <option value="editorial">editorial — editorial feature</option>
+            <option value="review">review — product review</option>
+            <option value="gift_guide">gift_guide — gift guide roundup</option>
+            <option value="sponsored">sponsored — paid placement</option>
+            <option value="affiliate">affiliate — affiliate link</option>
+            <option value="newsletter">newsletter — email newsletter</option>
+            <option value="social">social — social media post</option>
+            <option value="podcast">podcast — podcast mention</option>
+            <option value="other">other</option>
+          </select>
+        </div>
+
+        <div class="field field-full">
+          <div class="field-header">
+            <div class="field-label"><span class="opt-dot"></span> utm_campaign</div>
+            <span class="field-badge badge-opt">Optional</span>
+          </div>
+          <div class="field-hint">Which product launch or campaign does this belong to? Select a preset or type your own.</div>
+          <div class="campaign-toggle">
+            <button class="toggle-btn active" id="toggle-preset" onclick="switchCampaignMode('preset')">Choose preset</button>
+            <button class="toggle-btn" id="toggle-custom" onclick="switchCampaignMode('custom')">Write my own</button>
+          </div>
+          <select id="utm-campaign-select">
+            <option value="">— no campaign —</option>
+            <option value="bb2_launch">BB2 Launch</option>
+            <option value="bb2_mini_launch">BB2 Mini Launch</option>
+            <option value="bb2_mini_solar_launch">BB2 Mini Solar Launch</option>
+            <option value="hbf_pro">Hummingbird Feeder Pro</option>
+            <option value="holiday_2025">Holiday 2025</option>
+            <option value="spring_2026">Spring 2026</option>
+            <option value="gifting">Gifting</option>
+            <option value="always_on">Always On (evergreen)</option>
+            <option value="brand_awareness">Brand Awareness</option>
+          </select>
+          <input type="text" id="utm-campaign-custom" placeholder="e.g. summer_2026 or my_campaign" style="display:none;" />
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <div class="field-label"><span class="opt-dot"></span> utm_content</div>
+            <span class="field-badge badge-opt">Optional</span>
+          </div>
+          <div class="field-hint">Where is the link placed on the publisher's page?</div>
+          <input type="text" id="utm-content" placeholder="e.g. review_link, top_banner" />
+        </div>
+
+        <div class="field">
+          <div class="field-header">
+            <div class="field-label"><span class="opt-dot"></span> utm_term</div>
+            <span class="field-badge badge-opt">Optional</span>
+          </div>
+          <div class="field-hint">Keyword or article topic label (mainly for SEO).</div>
+          <input type="text" id="utm-term" placeholder="e.g. best_smart_bird_feeder" />
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Output Card -->
+    <div class="output-card">
+      <div class="output-header">
+        <div class="output-title">Generated link</div>
+        <div class="output-title" id="char-count" style="font-variant-numeric: tabular-nums;">— characters</div>
+      </div>
+
+      <div class="url-box" id="url-output">
+        <span class="url-placeholder">Fill in utm_source and utm_medium to generate your link →</span>
+      </div>
+
+      <div class="param-chips" id="param-chips">
+        <div class="param-chip"><div class="chip-key">source</div><div class="chip-val">—</div></div>
+        <div class="param-chip"><div class="chip-key">medium</div><div class="chip-val">—</div></div>
+        <div class="param-chip"><div class="chip-key">campaign</div><div class="chip-val">—</div></div>
+        <div class="param-chip"><div class="chip-key">content</div><div class="chip-val">—</div></div>
+        <div class="param-chip"><div class="chip-key">term</div><div class="chip-val">—</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-copy" id="copy-btn" onclick="copyUrl()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy link
+        </button>
+        <button class="btn-reset" onclick="resetForm()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="history-card">
+      <div class="history-header">
+        <div class="history-title">
+          Recently generated
+          <span class="history-count" id="history-count">0</span>
+        </div>
+        <button class="btn-clear-history" onclick="clearHistory()">Clear all</button>
+      </div>
+      <div id="history-list">
+        <div class="history-empty">Links you copy will appear here</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  let history = [];
+  let campaignMode = 'preset';
+
+  function slugify(str) {
+    return str.trim().toLowerCase()
+      .replace(/\s+/g, '_')
+      .replace(/[^a-z0-9_\-\.]/g, '');
+  }
+
+  function switchCampaignMode(mode) {
+    campaignMode = mode;
+    document.getElementById('toggle-preset').classList.toggle('active', mode === 'preset');
+    document.getElementById('toggle-custom').classList.toggle('active', mode === 'custom');
+    document.getElementById('utm-campaign-select').style.display = mode === 'preset' ? 'block' : 'none';
+    document.getElementById('utm-campaign-custom').style.display = mode === 'custom' ? 'block' : 'none';
+    buildUrl();
+  }
+
+  function getCampaignVal() {
+    if (campaignMode === 'preset') {
+      return document.getElementById('utm-campaign-select').value;
+    } else {
+      return slugify(document.getElementById('utm-campaign-custom').value);
+    }
+  }
+
+  function buildUrl() {
+    const base = document.getElementById('base-url').value.trim() || 'https://mybirdbuddy.com/';
+    const source = slugify(document.getElementById('utm-source').value);
+    const medium = document.getElementById('utm-medium').value;
+    const campaign = getCampaignVal();
+    const content = slugify(document.getElementById('utm-content').value);
+    const term = slugify(document.getElementById('utm-term').value);
+
+    const urlBox = document.getElementById('url-output');
+    const charCount = document.getElementById('char-count');
+    const chips = document.getElementById('param-chips');
+
+    const paramMap = [
+      ['utm_source', source],
+      ['utm_medium', medium],
+      ['utm_campaign', campaign],
+      ['utm_content', content],
+      ['utm_term', term],
+    ].filter(([,v]) => v);
+
+    // Update chips
+    const chipLabels = ['source','medium','campaign','content','term'];
+    const chipVals = [source, medium, campaign, content, term];
+    chips.innerHTML = chipLabels.map((k, i) => {
+      const v = chipVals[i];
+      return `<div class="param-chip ${v ? 'filled' : ''}">
+        <div class="chip-key">${k}</div>
+        <div class="chip-val">${v || '—'}</div>
+      </div>`;
+    }).join('');
+
+    if (!source || !medium) {
+      urlBox.innerHTML = '<span class="url-placeholder">Fill in utm_source and utm_medium to generate your link →</span>';
+      charCount.textContent = '— characters';
+      return '';
+    }
+
+    const sep = base.includes('?') ? '&' : '?';
+    const queryStr = paramMap.map(([k,v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const fullUrl = base + sep + queryStr;
+
+    // Render colored URL
+    let html = `<span class="url-base">${escHtml(base)}${sep}</span>`;
+    paramMap.forEach(([k, v], i) => {
+      if (i > 0) html += `<span class="url-sep">&amp;</span>`;
+      html += `<span class="url-key">${k}=</span><span class="url-val">${escHtml(decodeURIComponent(v))}</span>`;
+    });
+    urlBox.innerHTML = html;
+    charCount.textContent = `${fullUrl.length} characters`;
+
+    return fullUrl;
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function copyUrl() {
+    const url = buildUrl();
+    if (!url) return;
+    navigator.clipboard.writeText(url).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.classList.add('success');
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+      setTimeout(() => {
+        btn.classList.remove('success');
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy link`;
+      }, 1800);
+      addHistory(url);
+    });
+  }
+
+  function addHistory(url) {
+    const source = slugify(document.getElementById('utm-source').value);
+    const medium = document.getElementById('utm-medium').value;
+    const campaign = getCampaignVal();
+    const now = new Date();
+    const time = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    history.unshift({ url, source, medium, campaign, time });
+    if (history.length > 10) history = history.slice(0, 10);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    const count = document.getElementById('history-count');
+    count.textContent = history.length;
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">Links you copy will appear here</div>';
+      return;
+    }
+    list.innerHTML = history.map((item, i) => {
+      const short = item.url.length > 80 ? item.url.slice(0, 80) + '…' : item.url;
+      return `<div class="history-item">
+        <div class="history-meta">
+          <div class="history-url" title="${escHtml(item.url)}">${escHtml(short)}</div>
+          <div class="history-tags">
+            ${item.source ? `<span class="history-tag tag-source">${escHtml(item.source)}</span>` : ''}
+            ${item.medium ? `<span class="history-tag tag-medium">${escHtml(item.medium)}</span>` : ''}
+            ${item.campaign ? `<span class="history-tag tag-campaign">${escHtml(item.campaign)}</span>` : ''}
+          </div>
+        </div>
+        <div class="history-time">${item.time}</div>
+        <button class="btn-copy-hist" onclick="copyFromHistory(${i})">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+      </div>`;
+    }).join('');
+  }
+
+  function copyFromHistory(i) {
+    navigator.clipboard.writeText(history[i].url);
+  }
+
+  function clearHistory() {
+    history = [];
+    renderHistory();
+  }
+
+  function resetForm() {
+    document.getElementById('base-url').value = 'https://mybirdbuddy.com/';
+    document.getElementById('utm-source').value = '';
+    document.getElementById('utm-medium').value = '';
+    document.getElementById('utm-campaign-select').value = '';
+    document.getElementById('utm-campaign-custom').value = '';
+    document.getElementById('utm-content').value = '';
+    document.getElementById('utm-term').value = '';
+    switchCampaignMode('preset');
+    buildUrl();
+  }
+
+  // Listeners
+  ['base-url','utm-source','utm-content','utm-term'].forEach(id => {
+    document.getElementById(id).addEventListener('input', buildUrl);
+  });
+  document.getElementById('utm-medium').addEventListener('change', buildUrl);
+  document.getElementById('utm-campaign-select').addEventListener('change', buildUrl);
+  document.getElementById('utm-campaign-custom').addEventListener('input', buildUrl);
+</script>
+</body>
+</html>
